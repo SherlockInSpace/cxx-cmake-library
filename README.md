@@ -260,11 +260,12 @@ A fork turns Pages on under Settings > Pages > Source: GitHub Actions.
 ## Formatting and static analysis
 
 `.clang-format` owns layout and `.clang-tidy` owns diagnostics and the camelCase
-naming rules. Both apply to first-party code only; vendored files keep their
-upstream style.
+naming rules. Both apply to first-party code only: a vendored file is listed in
+`.clang-format-ignore` and in `ExcludeHeaderFilterRegex` in `.clang-tidy`, and
+keeps its upstream style.
 
 ```sh
-clang-format --dry-run -Werror $(git ls-files 'src/*.cpp' 'inc/util/bit.hpp' 'inc/util/bloom.hpp' 'test/*.cpp' 'bench/*.cpp')
+clang-format --dry-run -Werror $(git ls-files 'src/*.cpp' 'inc/*.hpp' 'test/*.cpp' 'bench/*.cpp')
 run-clang-tidy -p build/dev 'src/|test/unit/|bench/'
 ```
 

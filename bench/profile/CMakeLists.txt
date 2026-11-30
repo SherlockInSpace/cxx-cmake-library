@@ -16,12 +16,15 @@ CPMAddPackage(
 )
 
 # The only target that links Tracy. It puts zones around util's calls from
-# here; util itself is the same library that ships.
+# here; util itself is the same library that ships. The binary is called
+# harness in every project, so the bench workflow can run it by that name.
 add_executable(util_profile main.cpp)
 target_link_libraries(util_profile
   PRIVATE util::util util_warnings Tracy::TracyClient
 )
-set_target_properties(util_profile PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+set_target_properties(util_profile PROPERTIES
+  OUTPUT_NAME harness
+  CXX_SCAN_FOR_MODULES OFF)
 
 # Runs the harness once without a profiler attached, so the profile preset
 # proves it builds and runs. docs/profiling.md shows how to capture a trace.

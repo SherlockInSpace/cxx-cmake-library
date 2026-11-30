@@ -1,9 +1,9 @@
 # Runs the performance tier in the image: the benchmarks (the bench workflow
 # preset), left as the bench artifact, one Google Benchmark JSON file with
 # every benchmark, and the Tracy harness (the profile preset), whose trace
-# tracy-capture can record as the tracy artifact. The caller decides what to compare it with: the
-# dashboard on a weekly run or a perf-labelled pull request, the last release
-# on a release pull request.
+# tracy-capture can record as the tracy artifact. The caller decides what to
+# compare the results with: the dashboard on a weekly run or a perf-labelled
+# pull request, the last release on a release pull request.
 name: bench
 
 on:
@@ -84,16 +84,16 @@ jobs:
       - name: Capture a trace
         if: ${{ inputs.capture }}
         run: |
-          timeout 300 tracy-capture -a 127.0.0.1 -o util.tracy -f &
+          timeout 300 tracy-capture -a 127.0.0.1 -o profile.tracy -f &
           capture=$!
-          TRACY_NO_EXIT=1 timeout 300 build/profile/bench/profile/util_profile
+          TRACY_NO_EXIT=1 timeout 300 build/profile/bench/profile/harness
           wait "$capture"
-          test -s util.tracy
-          ls -l util.tracy
+          test -s profile.tracy
+          ls -l profile.tracy
 
       - uses: actions/upload-artifact@v7
         if: ${{ inputs.capture }}
         with:
           name: tracy
-          path: util.tracy
+          path: profile.tracy
           retention-days: 30

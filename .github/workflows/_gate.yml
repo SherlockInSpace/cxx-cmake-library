@@ -1,6 +1,6 @@
-# The pull request gate, callable from this repository and from projects
-# built on it (uses: SherlockInSpace/cxx-cmake-library/.github/workflows/
-# _gate.yml@<tag>). gcc and clang, Debug and Release, build with warnings as
+# The pull request gate, callable from this repository and from other
+# projects (uses: <owner>/<repository>/.github/workflows/_gate.yml@<tag>).
+# gcc and clang, Debug and Release, build with warnings as
 # errors and run the unit and functional tiers, each reported test by test as
 # its own check; asan-ubsan runs the tests under the sanitizers, coverage
 # checks the floors, clang-tidy the diagnostics and naming, clang-format the
@@ -15,12 +15,11 @@ on:
         required: true
         type: string
       format-files:
-        description: git pathspecs clang-format checks, one per line
+        description: git pathspecs clang-format checks, one per line (.clang-format-ignore skips vendored files)
         type: string
         default: |
           src/*.cpp
-          inc/util/bit.hpp
-          inc/util/bloom.hpp
+          inc/*.hpp
           test/*.cpp
           bench/*.cpp
       tidy-files:
@@ -101,9 +100,8 @@ jobs:
           include_passed: true
           detailed_summary: true
 
-  # The coverage target fails under its total and per-file line floors
-  # (UTIL_COVERAGE_FAIL_UNDER_LINE, UTIL_COVERAGE_FILE_FLOOR); its table goes
-  # on the run's summary page either way.
+  # The coverage target fails under the total and per-file line floors set in
+  # CMakeLists.txt; its table goes on the run's summary page either way.
   coverage:
     name: coverage
     if: ${{ inputs.coverage }}

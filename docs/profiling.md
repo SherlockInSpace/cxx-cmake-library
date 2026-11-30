@@ -41,12 +41,12 @@ To record a trace in the dev image, start `tracy-capture` and run the harness
 with `TRACY_NO_EXIT=1`, which keeps it alive until the capture has everything:
 
 ```sh
-tracy-capture -a 127.0.0.1 -o util.tracy -f &
-TRACY_NO_EXIT=1 build/profile/bench/profile/util_profile
+tracy-capture -a 127.0.0.1 -o profile.tracy -f &
+TRACY_NO_EXIT=1 build/profile/bench/profile/harness
 wait
 ```
 
-Open `util.tracy` in the Tracy profiler of the same version as the image's
+Open `profile.tracy` in the Tracy profiler of the same version as the image's
 client (0.15.0). The weekly CI run attaches the same trace as its `tracy`
 artifact.
 
