@@ -40,7 +40,7 @@ cmake --workflow --preset coverage
 cmake --preset dev -DBUILD_DOCS=ON && cmake --build --preset dev --target docs
 
 # Layout and static analysis, first-party files only.
-clang-format --dry-run -Werror $(git ls-files 'src/*.cpp' 'inc/util/bit.hpp' 'inc/util/bloom.hpp' 'test/*.cpp' 'bench/*.cpp')
+clang-format --dry-run -Werror $(git ls-files 'src/*.cpp' 'inc/*.hpp' 'test/*.cpp' 'bench/*.cpp')
 run-clang-tidy -p build/ci-debug 'src/|test/unit/|bench/'
 ```
 

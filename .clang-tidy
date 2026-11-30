@@ -1,6 +1,6 @@
 # clang-tidy 22. Diagnostics and naming only; layout is clang-format's job.
-# Naming is the camelCase style from docs/DECISIONS.md. inc/util/thread_pool.hpp
-# is vendored (THIRD_PARTY_NOTICES.md) and keeps upstream style.
+# Naming is the camelCase style CONTRIBUTING.md describes. Vendored headers
+# (THIRD_PARTY_NOTICES.md) keep upstream style: ExcludeHeaderFilterRegex.
 ---
 Checks: >
   -*,
@@ -22,20 +22,21 @@ Checks: >
 #   cppcoreguidelines-avoid-magic-numbers / readability-magic-numbers: aliases.
 #     We keep sizing and bit constants inline rather than naming every literal.
 #   cppcoreguidelines-pro-bounds-pointer-arithmetic: fires on every indexed
-#     buffer walk (digests, byte views); std::span is a later refactor.
+#     buffer walk; std::span is the fix where it matters.
 #   cppcoreguidelines-owning-memory: needs gsl::owner<>, and GSL is not a dependency.
 #   cppcoreguidelines-avoid-c-arrays / modernize-avoid-c-arrays: aliases (list
-#     both or it stays on). Digest and scratch buffers handed to OpenSSL gain
-#     nothing from std::array.
+#     both or it stays on). Fixed buffers handed to C APIs gain nothing from
+#     std::array.
 #   modernize-use-trailing-return-type: we never adopted `auto f() -> T`.
 #   readability-identifier-length: `x`, `y`, `i` are the right names in small
-#     bit-twiddling helpers.
+#     helpers and loops.
 
 # Every diagnostic fails the run; the checks above are the ones we hold to.
 WarningsAsErrors: '*'
 
-# First-party headers only; the vendored thread_pool.hpp keeps upstream style.
-HeaderFilterRegex: 'inc/util/(bit|bloom)\.hpp$'
+# First-party headers only.
+HeaderFilterRegex: 'inc/util/.*\.hpp$'
+ExcludeHeaderFilterRegex: 'inc/util/thread_pool\.hpp$'
 
 FormatStyle: file
 
