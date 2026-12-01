@@ -43,7 +43,7 @@ execute_process(
     --exclude-throw-branches
     --print-summary
     --cobertura "${out}/cobertura.xml" --cobertura-pretty
-    --html-details "${out}/html/index.html" --html-title "starter coverage"
+    --html-details "${out}/html/index.html" --html-title "util coverage"
     --json "${out}/coverage.json"
     --json-summary "${out}/summary.json" --json-summary-pretty
   COMMAND_ERROR_IS_FATAL ANY)

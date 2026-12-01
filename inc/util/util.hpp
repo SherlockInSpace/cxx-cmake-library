@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace starter {
+namespace util {
 
 /**
  * @brief Greets someone. A starting point: replace it with the library's API.
@@ -16,4 +16,4 @@ namespace starter {
  */
 [[nodiscard]] std::string greet(std::string_view name);
 
-} // namespace starter
+} // namespace util

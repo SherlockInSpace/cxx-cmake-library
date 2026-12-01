@@ -3,7 +3,7 @@
 
 // The cost of greet, as a starting point for the library's own benchmarks.
 
-#include <starter/starter.hpp>
+#include <util/util.hpp>
 
 #include <benchmark/benchmark.h>
 
@@ -12,9 +12,9 @@ namespace {
 void greetByName(benchmark::State& state)
 {
     for ([[maybe_unused]] auto iteration : state) {
-        benchmark::DoNotOptimize(starter::greet("benchmark"));
+        benchmark::DoNotOptimize(util::greet("benchmark"));
     }
 }
-BENCHMARK(greetByName)->Name("starter/greet");
+BENCHMARK(greetByName)->Name("util/greet");
 
 } // namespace

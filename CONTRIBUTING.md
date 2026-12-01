@@ -56,7 +56,7 @@ one that touches memory handling `cmake --workflow --preset asan-ubsan`.
 - Every public symbol has a doc comment that states its intent and contract.
   Inline comments are for what the code cannot say.
 - A new source file or public header gets a test file of the same name in
-  `test/unit/src/`. A header with nothing to test goes in `STARTER_TEST_EXEMPT`
+  `test/unit/src/`. A header with nothing to test goes in `UTIL_TEST_EXEMPT`
   with a comment saying why.
 - A new dependency is a `CPMAddPackage` with a minimum `VERSION`, a release
   `URL` and its `URL_HASH`, and goes into the container image too. Nothing may

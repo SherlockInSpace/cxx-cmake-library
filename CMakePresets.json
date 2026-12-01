@@ -61,7 +61,7 @@
       "displayName": "gcov coverage (Debug, GCC)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "STARTER_COVERAGE": "ON"
+        "UTIL_COVERAGE": "ON"
       }
     },
     {
@@ -70,7 +70,7 @@
       "inherits": "base",
       "description": "What CI builds: warnings are errors.",
       "cacheVariables": {
-        "STARTER_WARNINGS_AS_ERRORS": "ON"
+        "UTIL_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {

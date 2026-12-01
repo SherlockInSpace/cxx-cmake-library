@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2022-2026 Ryan Sherlock
 # SPDX-License-Identifier: MIT
 
-# One binary for all the unit tests. We link starter once and pick a module
+# One binary for all the unit tests. We link util once and pick a module
 # with ctest -R.
 # GTestConfig.cmake from the image or sysroot. If CPM is allowed to fetch,
 # it builds the 1.17.0 release tarball, checked by its SHA-256.
@@ -21,21 +21,21 @@ include(GoogleTest)
 
 # Every library source and public header needs a test file of the same stem in
 # test/unit/src/, so an untested module fails at configure rather than in
-# review. A stem with nothing to test on its own goes in STARTER_TEST_EXEMPT with
+# review. A stem with nothing to test on its own goes in UTIL_TEST_EXEMPT with
 # a comment saying why. The check only sees that the file exists; the coverage
 # floor is what notices a test file that tests nothing.
-set(STARTER_TEST_EXEMPT "")
+set(UTIL_TEST_EXEMPT "")
 
 foreach(file IN LISTS SOURCE_FILES PUBLIC_HEADER_FILES)
   cmake_path(GET file STEM stem)
-  if(stem IN_LIST STARTER_TEST_EXEMPT)
+  if(stem IN_LIST UTIL_TEST_EXEMPT)
     continue()
   endif()
   if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/${stem}.cpp")
     cmake_path(RELATIVE_PATH file BASE_DIRECTORY "${PROJECT_SOURCE_DIR}")
     message(FATAL_ERROR
       "${file} has no unit test: "
-      "add test/unit/src/${stem}.cpp or list ${stem} in STARTER_TEST_EXEMPT")
+      "add test/unit/src/${stem}.cpp or list ${stem} in UTIL_TEST_EXEMPT")
   endif()
 endforeach()
 
@@ -45,20 +45,20 @@ file(GLOB UNIT_TEST_FILES CONFIGURE_DEPENDS
   ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
 )
 
-add_executable(starter_unit_tests ${UNIT_TEST_FILES})
-target_link_libraries(starter_unit_tests
-  PRIVATE starter::starter starter_warnings GTest::gtest_main
+add_executable(util_unit_tests ${UNIT_TEST_FILES})
+target_link_libraries(util_unit_tests
+  PRIVATE util::util util_warnings GTest::gtest_main
 )
-set_target_properties(starter_unit_tests PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+set_target_properties(util_unit_tests PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
-if(STARTER_COVERAGE)
-  target_compile_options(starter_unit_tests PRIVATE --coverage -fprofile-update=atomic)
-  target_link_options(starter_unit_tests PRIVATE --coverage)
+if(UTIL_COVERAGE)
+  target_compile_options(util_unit_tests PRIVATE --coverage -fprofile-update=atomic)
+  target_link_options(util_unit_tests PRIVATE --coverage)
 endif()
 
 # PRE_TEST lists the tests when ctest runs, not at build time, so a cross
 # build never has to execute the binary on the build host.
-gtest_discover_tests(starter_unit_tests
+gtest_discover_tests(util_unit_tests
   DISCOVERY_MODE PRE_TEST
   PROPERTIES LABELS unit
 )

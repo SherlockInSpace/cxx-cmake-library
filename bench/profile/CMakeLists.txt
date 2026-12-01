@@ -15,20 +15,20 @@ CPMAddPackage(
     "TRACY_ENABLE ON"
 )
 
-# The only target that links Tracy. It puts zones around starter's calls from
-# here; starter itself is the same library that ships. The binary is called
+# The only target that links Tracy. It puts zones around util's calls from
+# here; util itself is the same library that ships. The binary is called
 # harness in every project, so the bench workflow can run it by that name.
-add_executable(starter_profile main.cpp)
-target_link_libraries(starter_profile
-  PRIVATE starter::starter starter_warnings Tracy::TracyClient
+add_executable(util_profile main.cpp)
+target_link_libraries(util_profile
+  PRIVATE util::util util_warnings Tracy::TracyClient
 )
-set_target_properties(starter_profile PROPERTIES
+set_target_properties(util_profile PROPERTIES
   OUTPUT_NAME harness
   CXX_SCAN_FOR_MODULES OFF)
 
 # Runs the harness once without a profiler attached, so the profile preset
 # proves it builds and runs. docs/profiling.md shows how to capture a trace.
 if(BUILD_TESTING)
-  add_test(NAME profile.run COMMAND starter_profile)
+  add_test(NAME profile.run COMMAND util_profile)
   set_tests_properties(profile.run PROPERTIES LABELS profile)
 endif()

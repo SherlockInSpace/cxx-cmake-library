@@ -2,7 +2,7 @@
 
 The performance tier has two lanes. Benchmarks say whether something got
 slower; Tracy shows where the time goes. Both are in `bench/`, outside the
-library, and `starter` itself builds the same way in every configuration.
+library, and `util` itself builds the same way in every configuration.
 
 ## Benchmarks
 
@@ -26,7 +26,7 @@ number.
 
 ## Tracy
 
-`bench/profile/` is a harness: it runs `starter` through a workload, with Tracy
+`bench/profile/` is a harness: it runs `util` through a workload, with Tracy
 zones around each call and a frame mark per round. It is the only target that
 links `Tracy::TracyClient`. The library has no Tracy code, so its internals
 show up through Tracy's sampling rather than zones of its own.
@@ -51,11 +51,11 @@ artifact.
 
 Sampling uses Linux perf events. Docker's default seccomp profile blocks
 them, so a trace from a normal container, CI's included, has the zones and
-plots but no samples from inside `starter`. For samples, run the dev container
+plots but no samples from inside `util`. For samples, run the dev container
 with `--privileged`, or run the harness on the host as root or with
 `kernel.perf_event_paranoid` set to -1.
 
 To chase one hotspot inside the library, add temporary zones to `src/` on a
-working branch and drop them before merging. Shipping a Tracy build of `starter`
+working branch and drop them before merging. Shipping a Tracy build of `util`
 would mean a second library that depends on Tracy, and we don't want that
 variant to exist.
