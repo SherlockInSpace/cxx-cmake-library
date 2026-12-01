@@ -27,3 +27,38 @@ It is one of four repositories:
 explains how the pieces fit together, and
 [docs/DECISIONS.md](https://github.com/SherlockInSpace/cxx-cmake-library/blob/main/docs/DECISIONS.md)
 explains why they are the way they are.
+
+## Starting a project
+
+Click **Use this template**, leave "Include all branches" off, and give the
+repository a name and a one-line description. The copy's first push runs
+`.github/workflows/new-project.yml`, which runs
+`tools/new-project/new-project.sh` on it:
+
+- `util` becomes the repository's name (`my-lib` becomes `my_lib`, at most 32
+  characters) in the CMake project, the C++ namespace, `inc/util/` and
+  everywhere else;
+- the description goes into `project()` and README.md, and the copyright lines
+  get this year and the name of whoever created the repository;
+- the version starts again at 0.1.0, and what is about this repository rather
+  than the project is left out: this page, `CHANGELOG.md`, `docs/DECISIONS.md`,
+  `docs/DESIGN.md` and the tool itself (`tools/new-project/files` lists them).
+
+The workflow then builds and tests the result, force-pushes it as the
+repository's only commit under the creator's name, and cancels the runs the
+copied commit started. That takes a few minutes; clone after it finishes.
+
+Workflow files are copied byte for byte, because GitHub refuses a push from a
+workflow's own token that creates or changes one, so none of them names
+`util`. CI makes a project from every pull request into `main` and builds,
+tests and lints it.
+
+To make a project without the button, run the script from a checkout. It
+writes the new directory and changes nothing else:
+
+```sh
+tools/new-project/new-project.sh --owner <github-user-or-org> \
+  --description "What it does." ../my-lib
+```
+
+Then work through "Repository settings" in the new project's README.
