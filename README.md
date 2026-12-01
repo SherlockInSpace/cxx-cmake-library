@@ -1,5 +1,31 @@
 # cxx-cmake-library
 
+A template for C++ libraries built with CMake: C++23, CMake 4.3, dependencies
+declared through CPM but resolved from the build environment, GoogleTest unit and
+functional tests, gcov coverage with per-file floors, sanitizer presets, Doxygen
+docs that fail on warnings, and Google Benchmark.
+
+This is the `example` branch: `util` is a Bloom filter, a vendored thread pool
+and a header-only `bit` module, on the same setup as
+[`main`](https://github.com/SherlockInSpace/cxx-cmake-library), where a new
+project starts with a small starter in their place.
+
+This branch is rebased onto `main` whenever `main` changes and is never tagged:
+build it from its head or from a commit, because tags and releases are `main`'s.
+
+It is one of four repositories:
+
+- [cxx-cmake-container](https://github.com/SherlockInSpace/cxx-cmake-container)
+  builds the `ci`, `dev` and `yocto` images every build runs in;
+- this repository, the library template;
+- [cxx-cmake-app](https://github.com/SherlockInSpace/cxx-cmake-app), the
+  application template, which links the installed `util`;
+- [meta-cxx-cmake](https://github.com/SherlockInSpace/meta-cxx-cmake), the Yocto
+  layer that packages both for the board.
+
+[docs/DESIGN.md](docs/DESIGN.md) explains how the pieces fit together, and
+[docs/DECISIONS.md](docs/DECISIONS.md) explains why they are the way they are.
+
 ## Quick start
 
 Builds run inside the `dev` image, so every developer and CI job has the same
@@ -37,6 +63,8 @@ this; CPM's lines say where each dependency came from:
 
 You need GCC 14 or newer (or Clang 22), CMake 4.3, Ninja and GoogleTest 1.14 or
 newer, plus whatever the library itself depends on.
+
+`util` needs the OpenSSL 3 development files.
 
 If `find_package` cannot see a dependency, point it there with
 `CMAKE_PREFIX_PATH` (a list of install prefixes) or the package's own
@@ -99,6 +127,9 @@ configure fails when one is missing; nothing is downloaded.
 A download is always a release tarball checked against the SHA-256 in its
 declaration.
 
+OpenSSL is not a CMake project, so it can only come from the system.
+[docs/DECISIONS.md](docs/DECISIONS.md) has more on the CPM caveats below.
+
 Things CPM does that are easy to trip over:
 
 - `OPTIONS` are ignored when a package resolves locally, so a dependency that
@@ -160,6 +191,10 @@ The target fails when total line coverage is under
 `UTIL_COVERAGE_FILE_FLOOR` (80%). The per-file floor is what catches a test file
 that exists but tests nothing, which the configure-time test-file check cannot
 see.
+
+The vendored thread pool's coverage moves by several points between runs
+because work stealing depends on timing, which is why the per-file floor sits
+below the total.
 
 `UTIL_COVERAGE` needs GCC. A project that builds with Clang should use its
 source-based coverage instead: compile and link with
@@ -265,10 +300,14 @@ order, each step released before the next starts:
 1. the dependency first: a new package or tool goes into
    `cxx-cmake-container`, which releases a new image version;
 2. this repository moves to that image: bump the image tag and digest (see the
-   manual pins below) in one pull request, with the code that needs it.
+   manual pins below) in one pull request, with the code that needs it;
+3. downstream follows: the container image, `cxx-cmake-app`'s `example` branch
+   and `meta-cxx-cmake`'s `util` recipe move to the new commit on this branch.
 
 To try a change before the dependency is released, build against a checkout
 instead: `-DCPM_<Name>_SOURCE=/work/<checkout>`.
+
+In the Yocto layer the same is `EXTERNALSRC`.
 
 ## Vendoring
 
@@ -278,6 +317,10 @@ it came from at the time you copy it, in
 tag or commit, a checksum for whole files, the licence and copyright, and every
 local change. Vendored files keep their upstream style and notice and are left
 out of formatting and naming checks.
+
+The thread pool shows why the record matters: it was copied without a version
+marker, and its base had to be reconstructed later by diffing it against every
+upstream tag.
 
 ## Manual pins
 

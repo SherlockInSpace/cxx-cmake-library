@@ -36,6 +36,7 @@ WarningsAsErrors: '*'
 
 # First-party headers only.
 HeaderFilterRegex: 'inc/util/.*\.hpp$'
+ExcludeHeaderFilterRegex: 'inc/util/thread_pool\.hpp$'
 
 FormatStyle: file
 

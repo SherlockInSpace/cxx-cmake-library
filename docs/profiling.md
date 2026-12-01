@@ -59,3 +59,15 @@ To chase one hotspot inside the library, add temporary zones to `src/` on a
 working branch and drop them before merging. Shipping a Tracy build of `util`
 would mean a second library that depends on Tracy, and we don't want that
 variant to exist.
+
+[DECISIONS.md](DECISIONS.md) has the reasoning.
+
+## Power
+
+Nothing measures power yet, because there is no board to measure. The tier is
+shaped so it can: benchmarks are picked by CTest label (`ctest -L performance`)
+and write JSON. A self-hosted runner on a board, wired to a power meter, can
+run the same command under the meter's capture and turn each benchmark into an
+entry such as `{"name": "bloom/insert", "unit": "J", "value": 0.0021}`, the
+custom format `github-action-benchmark` reads, so energy goes onto the same
+dashboard as time.

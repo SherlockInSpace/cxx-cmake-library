@@ -71,3 +71,7 @@ one that touches memory handling `cmake --workflow --preset asan-ubsan`.
 
 [README.md](README.md) is the manual; its "Files" section says what each file
 is for.
+
+[docs/DESIGN.md](docs/DESIGN.md) says how the repositories fit together, and
+[docs/DECISIONS.md](docs/DECISIONS.md) says why. To change one of the
+decisions, open an issue or a pull request that edits that file.

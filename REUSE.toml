@@ -8,6 +8,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2022-2026 Ryan Sherlock"
 SPDX-License-Identifier = "MIT"
 
+# Vendored from DeveloperPaul123/thread-pool, see THIRD_PARTY_NOTICES.md.
+[[annotations]]
+path = ["inc/util/thread_pool.hpp"]
+precedence = "override"
+SPDX-FileCopyrightText = "2021-2023 Paul Tsouchlos"
+SPDX-License-Identifier = "MIT"
+
 # Vendored from cpm-cmake/CPM.cmake v0.43.1, see THIRD_PARTY_NOTICES.md.
 [[annotations]]
 path = ["cmake/CPM.cmake"]

@@ -29,6 +29,11 @@ set(cache_lines
   "set(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS}\" CACHE STRING \"\")"
   "set(CMAKE_EXE_LINKER_FLAGS \"${CMAKE_EXE_LINKER_FLAGS}\" CACHE STRING \"\")"
   "set(EXPECTED_UTIL_VERSION \"${PROJECT_VERSION}\" CACHE STRING \"\")")
+foreach(var OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_CRYPTO_LIBRARY)
+  if(${var})
+    list(APPEND cache_lines "set(${var} \"${${var}}\" CACHE PATH \"\")")
+  endif()
+endforeach()
 list(JOIN cache_lines "\n" cache_text)
 file(GENERATE OUTPUT "${consumer_cache}" CONTENT "${cache_text}\n")
 

@@ -49,6 +49,14 @@ if(CPM_LOCAL_PACKAGES_ONLY)
   set(FETCHCONTENT_FULLY_DISCONNECTED ON)
 endif()
 
+# libcrypto only. OpenSSL is not a CMake project, so it always comes from
+# find_package (point OPENSSL_ROOT_DIR at a build if it is somewhere unusual).
+CPMAddPackage(
+  NAME OpenSSL
+  VERSION 3.0.0
+  FIND_PACKAGE_ARGUMENTS "COMPONENTS Crypto"
+)
+
 ################################################################################
 # Create the library
 # Shared unless -DBUILD_SHARED_LIBS=OFF. Only declared when util is the
@@ -122,6 +130,14 @@ target_sources(${PROJECT_NAME}
     FILES ${PUBLIC_HEADER_FILES}
   PRIVATE
     ${SOURCE_FILES}
+)
+
+################################################################################
+# Link in dependent libraries
+target_link_libraries(${PROJECT_NAME}
+  PRIVATE
+    # The Bloom filter only uses libcrypto, so we leave libssl out.
+    OpenSSL::Crypto
 )
 
 ################################################################################
