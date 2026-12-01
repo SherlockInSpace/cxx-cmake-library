@@ -28,6 +28,14 @@ explains how the pieces fit together, and
 [docs/DECISIONS.md](https://github.com/SherlockInSpace/cxx-cmake-library/blob/main/docs/DECISIONS.md)
 explains why they are the way they are.
 
+## The example branch
+
+`example` is `main` plus one commit that puts the example in the starter's
+place, rebased onto `main` whenever `main` changes. Pull requests into either
+branch run the gate, and pushes to either run the full suite. Tags, releases,
+Pages and the weekly run are `main`'s, so build the example from the head of
+`example` or from a commit, never from a tag.
+
 ## Starting a project
 
 Click **Use this template**, leave "Include all branches" off, and give the

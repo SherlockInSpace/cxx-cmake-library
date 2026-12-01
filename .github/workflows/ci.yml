@@ -1,12 +1,13 @@
 # Pull request gate: _gate.yml in the cxx-cmake-container ci image, named by
-# version and digest (README "Manual pins" says how to move it). Pushes to
-# main run the full suite instead (post-merge.yml). A pull request labelled
+# version and digest (README "Manual pins" says how to move it). Pushes run
+# the full suite instead (post-merge.yml). A pull request labelled
 # perf, and every release pull request, also run the benchmarks.
 name: ci
 
 on:
   pull_request:
-    branches: [main]
+    # example: a worked example kept on top of main, where there is one.
+    branches: [main, example]
     types: [opened, synchronize, reopened, labeled]
 
 permissions:
