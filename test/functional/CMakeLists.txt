@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 # The functional tier uses the installed package the way a downstream project
-# does: install util to a scratch prefix, configure a separate project against
-# it with find_package(util <version> EXACT CONFIG REQUIRED), build that
+# does: install starter to a scratch prefix, configure a separate project against
+# it with find_package(starter <version> EXACT CONFIG REQUIRED), build that
 # project and run it. The steps are CTest fixtures, so ctest -L functional or
 # -R functional.run always runs them in order.
 #
@@ -18,9 +18,9 @@ set(consumer_build "${CMAKE_CURRENT_BINARY_DIR}/consumer")
 set(consumer_cache "${CMAKE_CURRENT_BINARY_DIR}/consumer-cache.cmake")
 
 # What the consumer needs to see: the scratch prefix first, then wherever this
-# build found its own dependencies (a static util puts its private ones on
+# build found its own dependencies (a static starter puts its private ones on
 # the consumer's link line), and the same compiler, build type and flags (a
-# sanitizer build of util needs a sanitizer build of its consumer).
+# sanitizer build of starter needs a sanitizer build of its consumer).
 set(consumer_prefix_path "${prefix}" ${CMAKE_PREFIX_PATH})
 set(cache_lines
   "set(CMAKE_PREFIX_PATH \"${consumer_prefix_path}\" CACHE STRING \"\")"
@@ -28,7 +28,7 @@ set(cache_lines
   "set(CMAKE_BUILD_TYPE \"${CMAKE_BUILD_TYPE}\" CACHE STRING \"\")"
   "set(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS}\" CACHE STRING \"\")"
   "set(CMAKE_EXE_LINKER_FLAGS \"${CMAKE_EXE_LINKER_FLAGS}\" CACHE STRING \"\")"
-  "set(EXPECTED_UTIL_VERSION \"${PROJECT_VERSION}\" CACHE STRING \"\")")
+  "set(EXPECTED_STARTER_VERSION \"${PROJECT_VERSION}\" CACHE STRING \"\")")
 list(JOIN cache_lines "\n" cache_text)
 file(GENERATE OUTPUT "${consumer_cache}" CONTENT "${cache_text}\n")
 

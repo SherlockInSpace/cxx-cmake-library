@@ -7,9 +7,9 @@ here.
 
 - `cxx-cmake-container` builds the `ci`, `dev` and `yocto` images. CI and the devcontainer in the
   other repos use them (see the `container:` key in the workflows).
-- `cxx-cmake-library` is the library template. On `main`, `util` is a one-function starter that a
-  new project renames and replaces; the `example` branch puts a Bloom filter hashed with OpenSSL, a
-  vendored thread pool and a header-only `bit` module in its place. Everything else (install,
+- `cxx-cmake-library` is the library template. On `main` the library is `starter`, one function that
+  a new project renames and replaces; the `example` branch names it `util` and puts a Bloom filter
+  hashed with OpenSSL, a vendored thread pool and a header-only `bit` module in its place. Everything else (install,
   tests, CI, release) is the reusable part.
 - `cxx-cmake-app` is the application template. Same layout, plus a pytest integration tier and an
   optional Tracy build; its `example` branch links the installed `util` and spdlog. Its CI calls

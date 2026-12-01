@@ -19,11 +19,11 @@ CPMAddPackage(
 # One binary for every benchmark, like the unit tests.
 file(GLOB BENCH_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 
-add_executable(util_bench ${BENCH_FILES})
-target_link_libraries(util_bench
-  PRIVATE util::util util_warnings benchmark::benchmark_main
+add_executable(starter_bench ${BENCH_FILES})
+target_link_libraries(starter_bench
+  PRIVATE starter::starter starter_warnings benchmark::benchmark_main
 )
-set_target_properties(util_bench PROPERTIES CXX_SCAN_FOR_MODULES OFF)
+set_target_properties(starter_bench PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
 # One CTest test per bench/src file, labelled performance. The benchmarks in
 # bench/src/<stem>.cpp are named "<stem>/...", so --benchmark_filter picks out
@@ -35,7 +35,7 @@ file(MAKE_DIRECTORY "${results}")
 foreach(file IN LISTS BENCH_FILES)
   cmake_path(GET file STEM stem)
   add_test(NAME performance.${stem}
-    COMMAND util_bench
+    COMMAND starter_bench
       --benchmark_filter=^${stem}/
       --benchmark_out=${results}/${stem}.json
       --benchmark_out_format=json)

@@ -5,7 +5,7 @@
 // library, with a zone around it. Replace the workload with the calls to look
 // at.
 
-#include <util/util.hpp>
+#include <starter/starter.hpp>
 
 #include <tracy/Tracy.hpp>
 
@@ -22,7 +22,7 @@ std::size_t greetWorkload()
     ZoneScopedN("greet");
     std::size_t length = 0;
     for (int i = 0; i < kCalls; ++i) {
-        length += util::greet(std::to_string(i)).size();
+        length += starter::greet(std::to_string(i)).size();
     }
     return length;
 }

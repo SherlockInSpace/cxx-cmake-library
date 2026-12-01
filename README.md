@@ -54,13 +54,13 @@ steps; each can also be run on its own (`cmake --preset dev`,
 |---|---|
 | `dev` | Day-to-day Debug build. Warnings are not errors. |
 | `release` | Release build. |
-| `ci-debug`, `ci-release` | What CI builds: warnings are errors (`UTIL_WARNINGS_AS_ERRORS`), test results go to `junit.xml`. |
+| `ci-debug`, `ci-release` | What CI builds: warnings are errors (`STARTER_WARNINGS_AS_ERRORS`), test results go to `junit.xml`. |
 | `asan-ubsan` | AddressSanitizer and UndefinedBehaviorSanitizer on everything; the first report fails the test. |
 | `tsan` | ThreadSanitizer, the same way. |
 | `coverage` | GCC Debug build with gcov; its workflow also writes the coverage reports (see below). |
 | `bench` | Release build of the benchmarks; its tests run them. |
 
-Warning flags live on the `util_warnings` target, which `util` and its tests link
+Warning flags live on the `starter_warnings` target, which `starter` and its tests link
 privately, so they never reach a consumer's compile line.
 
 ## Tests
@@ -69,16 +69,16 @@ Tests are selected by CTest label from one build:
 
 | Label | What runs | When |
 |---|---|---|
-| `unit` | Every GoogleTest case in the one `util_unit_tests` binary. | Every pull request. |
-| `functional` | Installs `util` into a scratch prefix, then configures, builds and runs `test/functional/consumer` against it with `find_package(util CONFIG REQUIRED)`. | Every pull request. |
+| `unit` | Every GoogleTest case in the one `starter_unit_tests` binary. | Every pull request. |
+| `functional` | Installs `starter` into a scratch prefix, then configures, builds and runs `test/functional/consumer` against it with `find_package(starter CONFIG REQUIRED)`. | Every pull request. |
 | `performance` | The benchmarks, one test per `bench/src` file (needs `BUILD_BENCH`). | Weekly and at release. |
 
 `ctest --preset dev -L unit` runs one tier and `ctest --preset dev -R <module>`
 one module. `-DBUILD_TESTING=OFF` builds only the library.
 
-Every file in `src/` and every public header in `inc/util/` needs a test file of
+Every file in `src/` and every public header in `inc/starter/` needs a test file of
 the same name in `test/unit/src/`; configure stops and says so when one is
-missing. A header with nothing to test on its own goes in `UTIL_TEST_EXEMPT` in
+missing. A header with nothing to test on its own goes in `STARTER_TEST_EXEMPT` in
 `test/unit/CMakeLists.txt`, with a comment saying why.
 
 ## Dependencies
@@ -112,13 +112,13 @@ Things CPM does that are easy to trip over:
 
 To add a dependency: add a `CPMAddPackage` with the minimum `VERSION`, a release
 `URL` and its `URL_HASH`; if it appears in a public header or the exported link
-interface, add a matching `find_dependency()` to `cmake/utilConfig.cmake.in`; and
+interface, add a matching `find_dependency()` to `cmake/starterConfig.cmake.in`; and
 add it to the container image so local-only builds can find it.
 
 ## Installing and using the library
 
 ```sh
-cmake --preset release -DCMAKE_INSTALL_PREFIX=/opt/util
+cmake --preset release -DCMAKE_INSTALL_PREFIX=/opt/starter
 cmake --build --preset release
 cmake --install build/release
 ```
@@ -126,16 +126,16 @@ cmake --install build/release
 installs:
 
 ```text
-<prefix>/include/util/*.hpp
-<prefix>/lib/libutil.so -> libutil.so.0 -> libutil.so.0.1.0
-<prefix>/lib/cmake/util/utilConfig.cmake, utilConfigVersion.cmake, utilTargets*.cmake
+<prefix>/include/starter/*.hpp
+<prefix>/lib/libstarter.so -> libstarter.so.0 -> libstarter.so.0.1.0
+<prefix>/lib/cmake/starter/starterConfig.cmake, starterConfigVersion.cmake, starterTargets*.cmake
 ```
 
-`-DBUILD_SHARED_LIBS=OFF` builds `libutil.a` instead. A consumer needs two lines:
+`-DBUILD_SHARED_LIBS=OFF` builds `libstarter.a` instead. A consumer needs two lines:
 
 ```cmake
-find_package(util 0.1 CONFIG REQUIRED)
-target_link_libraries(app PRIVATE util::util)
+find_package(starter 0.1 CONFIG REQUIRED)
+target_link_libraries(app PRIVATE starter::starter)
 ```
 
 Before 1.0 only the same minor version is compatible; at 1.0 the version file
@@ -147,21 +147,21 @@ switches to the same major version.
 cmake --workflow --preset coverage
 ```
 
-configures a GCC Debug build with `UTIL_COVERAGE=ON`, builds it, then builds the
+configures a GCC Debug build with `STARTER_COVERAGE=ON`, builds it, then builds the
 `coverage` target. That target deletes old `.gcda` files, runs the unit tests and
 runs gcovr once over `src/` and `inc/`, writing `build/coverage/coverage/`:
 `cobertura.xml` for CI annotations, `html/index.html` to browse, `coverage.json`
 and `summary.json`, and `summary.md`, a Markdown table built from the JSON summary
-because gcovr 7 has no Markdown output. Only `util` and its unit tests are
-instrumented, never anything that links `util`.
+because gcovr 7 has no Markdown output. Only `starter` and its unit tests are
+instrumented, never anything that links `starter`.
 
 The target fails when total line coverage is under
-`UTIL_COVERAGE_FAIL_UNDER_LINE` (90%) or any single file is under
-`UTIL_COVERAGE_FILE_FLOOR` (80%). The per-file floor is what catches a test file
+`STARTER_COVERAGE_FAIL_UNDER_LINE` (90%) or any single file is under
+`STARTER_COVERAGE_FILE_FLOOR` (80%). The per-file floor is what catches a test file
 that exists but tests nothing, which the configure-time test-file check cannot
 see.
 
-`UTIL_COVERAGE` needs GCC. A project that builds with Clang should use its
+`STARTER_COVERAGE` needs GCC. A project that builds with Clang should use its
 source-based coverage instead: compile and link with
 `-fprofile-instr-generate -fcoverage-mapping`, run the tests with
 `LLVM_PROFILE_FILE=%p.profraw`, then `llvm-profdata merge` and `llvm-cov export
@@ -207,8 +207,8 @@ CI runs them in three places, through `.github/workflows/_bench.yml`:
 
 Benchmarks say *that* something got slower; a Tracy profile shows *where*.
 `cmake --workflow --preset profile` builds `bench/profile/`, a harness that calls
-into `util` with Tracy zones around each call, and runs it once. Start it with the Tracy profiler or `tracy-capture`
-listening to see the trace. `util` itself never includes Tracy: the harness
+into `starter` with Tracy zones around each call, and runs it once. Start it with the Tracy profiler or `tracy-capture`
+listening to see the trace. `starter` itself never includes Tracy: the harness
 links `Tracy::TracyClient`, and what happens inside the library comes from
 Tracy's sampling. [docs/profiling.md](docs/profiling.md) has the steps for
 recording a trace and reading both lanes.
@@ -316,11 +316,11 @@ What each file is for, and whether a project normally edits it:
 
 | Path | What it is | Edit it? |
 |---|---|---|
-| `src/`, `inc/util/`, `test/unit/src/`, `bench/src/` | The library, its unit tests and its benchmarks. A new file needs no CMake change. | Yes |
+| `src/`, `inc/starter/`, `test/unit/src/`, `bench/src/` | The library, its unit tests and its benchmarks. A new file needs no CMake change. | Yes |
 | `test/functional/consumer/main.cpp` | Uses the installed package; the functional tier builds and runs it. | When the public API changes |
 | `bench/profile/main.cpp` | The Tracy harness. | To profile something else |
 | `CMakeLists.txt` | The library target, its dependencies, the install and package files, the coverage floors. | To add a dependency or an option |
-| `cmake/utilConfig.cmake.in` | What `find_package(util)` runs in a consumer. | When a dependency shows in a public header |
+| `cmake/starterConfig.cmake.in` | What `find_package(starter)` runs in a consumer. | When a dependency shows in a public header |
 | `CMakePresets.json`, the other `CMakeLists.txt` | The presets and the test and benchmark tiers. | Rarely |
 | `.github/workflows/`, `.devcontainer/devcontainer.json` | CI and the dev container. | For a new image version ("Manual pins") |
 | `.clang-format`, `.clang-tidy`, `.editorconfig`, `.pre-commit-config.yaml`, `commitlint.config.mjs` | House style and the checks that hold it. | To change the rules |

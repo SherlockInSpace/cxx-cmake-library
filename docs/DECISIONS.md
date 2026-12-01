@@ -120,10 +120,11 @@ sees function-level detail inside the library from debug symbols alone.
 
 ## Naming, warnings and local checks
 
-The project and namespace are `util`; a template's example name should be forgettable. Code style
+The project and namespace are `starter` on `main`, a placeholder every new project renames, and `util`
+on the `example` branch; a template's example name should be forgettable. Code style
 is camelCase, encoded in clang-tidy's identifier-naming checks: `UpperCamelCase` types, `camelBack`
 functions, `camelBack_` members and `kUpperCamel` constants. Vendored code keeps upstream style.
-Warning flags live on a `util_warnings` INTERFACE target linked `PRIVATE`, so they never reach a
+Warning flags live on a `starter_warnings` INTERFACE target linked `PRIVATE`, so they never reach a
 consumer's compile line, and `-Werror` is on in CI and off in the `dev` preset.
 A developer's build should not stop dead on a warning from a newer compiler, but a pull request should.
 `pre-commit` hooks for format, tidy and commit messages are optional; CI is the gate, so nothing depends on

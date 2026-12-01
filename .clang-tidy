@@ -35,7 +35,7 @@ Checks: >
 WarningsAsErrors: '*'
 
 # First-party headers only.
-HeaderFilterRegex: 'inc/util/.*\.hpp$'
+HeaderFilterRegex: 'inc/starter/.*\.hpp$'
 
 FormatStyle: file
 
