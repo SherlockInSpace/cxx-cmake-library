@@ -124,8 +124,7 @@ jobs:
       - name: Configure, build and test
         run: cmake --workflow --preset ci-debug
 
-  # ThreadSanitizer is slow and only the thread pool is threaded, so it runs
-  # here rather than on every pull request.
+  # ThreadSanitizer is slow, so it runs here rather than on every pull request.
   tsan:
     name: tsan
     if: ${{ inputs.tsan }}

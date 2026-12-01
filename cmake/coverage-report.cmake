@@ -30,9 +30,9 @@ execute_process(
   COMMAND "${CTEST}" --test-dir "${BINARY_DIR}" -L unit --output-on-failure
   COMMAND_ERROR_IS_FATAL ANY)
 
-# Library code only: src/ and the public headers, which includes the vendored
-# thread pool because the unit tests exercise it. The total threshold is
-# checked after the reports are written, so a failing run still leaves them.
+# Library code only: src/ and the public headers, vendored ones included when
+# the unit tests exercise them. The total threshold is checked after the
+# reports are written, so a failing run still leaves them.
 execute_process(
   COMMAND "${GCOVR}"
     --root "${SOURCE_DIR}"

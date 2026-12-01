@@ -18,8 +18,8 @@ set(consumer_build "${CMAKE_CURRENT_BINARY_DIR}/consumer")
 set(consumer_cache "${CMAKE_CURRENT_BINARY_DIR}/consumer-cache.cmake")
 
 # What the consumer needs to see: the scratch prefix first, then wherever this
-# build found its own dependencies (a static util puts OpenSSL on the
-# consumer's link line), and the same compiler, build type and flags (a
+# build found its own dependencies (a static util puts its private ones on
+# the consumer's link line), and the same compiler, build type and flags (a
 # sanitizer build of util needs a sanitizer build of its consumer).
 set(consumer_prefix_path "${prefix}" ${CMAKE_PREFIX_PATH})
 set(cache_lines
@@ -29,11 +29,6 @@ set(cache_lines
   "set(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS}\" CACHE STRING \"\")"
   "set(CMAKE_EXE_LINKER_FLAGS \"${CMAKE_EXE_LINKER_FLAGS}\" CACHE STRING \"\")"
   "set(EXPECTED_UTIL_VERSION \"${PROJECT_VERSION}\" CACHE STRING \"\")")
-foreach(var OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_CRYPTO_LIBRARY)
-  if(${var})
-    list(APPEND cache_lines "set(${var} \"${${var}}\" CACHE PATH \"\")")
-  endif()
-endforeach()
 list(JOIN cache_lines "\n" cache_text)
 file(GENERATE OUTPUT "${consumer_cache}" CONTENT "${cache_text}\n")
 

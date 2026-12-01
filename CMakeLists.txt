@@ -36,8 +36,8 @@ include(GNUInstallDirs)
 # fails if it is missing: nothing is downloaded. -DCPM_LOCAL_PACKAGES_ONLY=OFF
 # lets CPM fetch what find_package cannot find, and -DCPM_<Name>_SOURCE=/path
 # builds one dependency from a local checkout. VERSION is the minimum the code
-# needs, not a pin; the container tag is the pin. docs/DECISIONS.md has the
-# caveats, and the configure log says what resolved.
+# needs, not a pin; the container tag is the pin. README.md, "Dependencies",
+# has the caveats, and the configure log says what resolved.
 option(CPM_USE_LOCAL_PACKAGES "Try find_package before downloading" ON)
 option(CPM_LOCAL_PACKAGES_ONLY "Only use find_package, never download" ON)
 include(${PROJECT_SOURCE_DIR}/cmake/CPM.cmake)
@@ -48,14 +48,6 @@ include(${PROJECT_SOURCE_DIR}/cmake/CPM.cmake)
 if(CPM_LOCAL_PACKAGES_ONLY)
   set(FETCHCONTENT_FULLY_DISCONNECTED ON)
 endif()
-
-# libcrypto only. OpenSSL is not a CMake project, so it always comes from
-# find_package (point OPENSSL_ROOT_DIR at a build if it is somewhere unusual).
-CPMAddPackage(
-  NAME OpenSSL
-  VERSION 3.0.0
-  FIND_PACKAGE_ARGUMENTS "COMPONENTS Crypto"
-)
 
 ################################################################################
 # Create the library
@@ -84,7 +76,7 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_23)
 # No C++20 modules here, so skip CMake's module dependency scan. With it on,
 # every translation unit gets an extra scanning step and compile_commands.json
 # carries GCC-only flags (-fmodules-ts, -fdeps-format=...) that clang-tidy and
-# clangd reject. A fork that adds modules turns it back on for those targets.
+# clangd reject. A project that adds modules turns it back on for those targets.
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
 ################################################################################
@@ -133,14 +125,6 @@ target_sources(${PROJECT_NAME}
 )
 
 ################################################################################
-# Link in depedent libraries
-target_link_libraries(${PROJECT_NAME}
-  PRIVATE
-    # The Bloom filter only uses libcrypto, so we leave libssl out.
-    OpenSSL::Crypto
-)
-
-################################################################################
 # Coverage
 # gcov instrumentation on util and its unit tests only, never PUBLIC, so
 # nothing that links util is instrumented by accident. The coverage preset
@@ -157,8 +141,8 @@ if(UTIL_COVERAGE)
       "With Clang, use -fprofile-instr-generate -fcoverage-mapping and llvm-cov instead.")
   endif()
   find_program(GCOVR_EXECUTABLE gcovr REQUIRED)
-  # The tests run util on several threads. Without atomic counters gcov can
-  # lose increments or record negative counts, and gcovr then stops.
+  # Atomic counters, because a test that runs the library on several threads
+  # would otherwise lose increments or record negative counts, and gcovr stops.
   target_compile_options(${PROJECT_NAME} PRIVATE --coverage -fprofile-update=atomic)
   target_link_options(${PROJECT_NAME} PRIVATE --coverage)
 endif()
@@ -174,7 +158,7 @@ endif()
 ################################################################################
 # Benchmarks
 # Google Benchmark binaries in bench/, run weekly and at release rather than on
-# every commit (docs/DECISIONS.md). Release builds only, and never with
+# every commit (README.md, "Benchmarks"). Release builds only, and never with
 # coverage: timing a Debug or instrumented build measures the wrong thing.
 option(BUILD_BENCH "Build the Google Benchmark binaries in bench/" OFF)
 

@@ -1,12 +1,11 @@
 # Contributing
 
-This file describes how changes land in this repository and in any project
-created from it. Rename `util` to your project's name as you read.
+This file describes how changes land in this repository.
 
 ## From issue to merge
 
 1. **Start from an issue.** Every change has one. Its title is a Conventional
-   Commit subject (`fix(bloom): ...`, `build(cmake): ...`) and its body ends in a
+   Commit subject (`fix: ...`, `build(cmake): ...`) and its body ends in a
    "Done when" list.
 2. **Branch** as `issue/<number>-<short-slug>` from `main`.
 3. **Commit** in Conventional Commit style. The subject is the issue title, the
@@ -70,7 +69,5 @@ one that touches memory handling `cmake --workflow --preset asan-ubsan`.
 
 ## Where things are
 
-[README.md](README.md) is the manual, [docs/DESIGN.md](docs/DESIGN.md) says how
-the repositories fit together, and [docs/DECISIONS.md](docs/DECISIONS.md) says
-why. To change one of the decisions, open an issue or a pull request that edits
-that file.
+[README.md](README.md) is the manual; its "Files" section says what each file
+is for.

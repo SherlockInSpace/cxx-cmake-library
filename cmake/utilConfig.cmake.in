@@ -7,10 +7,7 @@ include(CMakeFindDependencyMacro)
 
 # A static library carries its private dependencies onto the consumer's link
 # line, so the consumer has to find them as well. The shared library resolves
-# them itself and needs nothing here.
-if(NOT @BUILD_SHARED_LIBS@)
-  find_dependency(OpenSSL COMPONENTS Crypto)
-endif()
+# them itself, so those find_dependency() calls check BUILD_SHARED_LIBS first.
 
 # A dependency that appears in a public header or in the exported link
 # interface is found unconditionally, with the same minimum version the
