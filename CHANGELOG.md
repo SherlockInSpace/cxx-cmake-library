@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/SherlockInSpace/cxx-cmake-library/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* a starter in place of the example, which moves to the example branch ([6e3f59e](https://github.com/SherlockInSpace/cxx-cmake-library/commit/6e3f59ea4b06eb070c867f85433a88a329230ead)), closes [#143](https://github.com/SherlockInSpace/cxx-cmake-library/issues/143)
+* rename the starter when a repository is made from the template ([53e1826](https://github.com/SherlockInSpace/cxx-cmake-library/commit/53e1826a4d100d435a63b8748a0031eda5b0614d)), closes [#143](https://github.com/SherlockInSpace/cxx-cmake-library/issues/143)
+
 ## [0.4.0](https://github.com/SherlockInSpace/cxx-cmake-library/compare/v0.3.0...v0.4.0) (2026-11-23)
 
 
