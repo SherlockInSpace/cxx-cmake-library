@@ -16,4 +16,4 @@ drop .github/README.md
 drop CHANGELOG.md
 drop docs/DECISIONS.md
 drop docs/DESIGN.md
-drop tools/new-project/*
+drop .github/new-project/*
