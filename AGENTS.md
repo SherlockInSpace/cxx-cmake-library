@@ -25,12 +25,12 @@ clang-format and clang-tidy report nothing.
 ## Rules
 
 - Recoverable errors are `std::expected`; do not add `throw` to `src/` or `inc/`.
-- Every file in `src/` and header in `inc/util/` needs `test/unit/src/<stem>.cpp`.
+- Every file in `src/` and header in `inc/starter/` needs `test/unit/src/<stem>.cpp`.
 - Do not reformat or rename inside vendored files (`THIRD_PARTY_NOTICES.md`
   lists them); record any change to them there.
 - Dependencies are `CPMAddPackage` with a `URL_HASH`; do not add `FetchContent`,
   `ExternalProject` or anything that downloads at configure time.
-- Warning flags go on `util_warnings`, never on the exported `util` target.
+- Warning flags go on `starter_warnings`, never on the exported `starter` target.
 - New files get SPDX headers (see `REUSE.toml` for files that cannot).
 - Commits are Conventional Commits with the issue in the body (`Closes #N` or
   `Refs #N`); each commit must build and pass on its own.

@@ -5,13 +5,13 @@ declared through CPM but resolved from the build environment, GoogleTest unit an
 functional tests, gcov coverage with per-file floors, sanitizer presets, Doxygen
 docs that fail on warnings, and Google Benchmark.
 
-`main` is the setup with a starter library, `util`: one function with its unit
-test, benchmark and profiling harness.
+`main` is the setup with a placeholder library, `starter`: one function with its
+unit test, benchmark and profiling harness.
 [README.md](https://github.com/SherlockInSpace/cxx-cmake-library/blob/main/README.md)
 is the manual a new project gets. The
 [`example`](https://github.com/SherlockInSpace/cxx-cmake-library/tree/example)
-branch puts a real library in the starter's place: a Bloom filter hashed with
-OpenSSL, a vendored thread pool and a header-only `bit` module.
+branch renames it `util` and puts a real library in its place: a Bloom filter
+hashed with OpenSSL, a vendored thread pool and a header-only `bit` module.
 
 It is one of four repositories:
 
@@ -43,8 +43,8 @@ repository a name and a one-line description. The copy's first push runs
 `.github/workflows/new-project.yml`, which runs
 `.github/new-project/new-project.sh` on it:
 
-- `util` becomes the repository's name (`my-lib` becomes `my_lib`, at most 32
-  characters) in the CMake project, the C++ namespace, `inc/util/` and
+- `starter` becomes the repository's name (`my-lib` becomes `my_lib`, at most
+  32 characters) in the CMake project, the C++ namespace, `inc/starter/` and
   everywhere else;
 - the description goes into `project()` and README.md, and the copyright lines
   get this year and the name of whoever created the repository;
@@ -58,7 +58,7 @@ copied commit started. That takes a few minutes; clone after it finishes.
 
 Workflow files are copied byte for byte, because GitHub refuses a push from a
 workflow's own token that creates or changes one, so none of them names
-`util`. CI makes a project from every pull request into `main` and builds,
+`starter`. CI makes a project from every pull request into `main` and builds,
 tests and lints it.
 
 To make a project without the button, run the script from a checkout. It

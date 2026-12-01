@@ -4,13 +4,13 @@
 // Uses the public API through the installed package. Exits non-zero, with a
 // message on stderr, if it does not work.
 
-#include <util/util.hpp>
+#include <starter/starter.hpp>
 
 #include <cstdio>
 
 int main()
 {
-    if (util::greet("installed") != "Hello, installed!") {
+    if (starter::greet("installed") != "Hello, installed!") {
         std::fputs("greet returned the wrong text\n", stderr);
         return 1;
     }
