@@ -130,6 +130,18 @@ A developer's build should not stop dead on a warning from a newer compiler, but
 `pre-commit` hooks for format, tidy and commit messages are optional; CI is the gate, so nothing depends on
 every developer installing them. The application template's Python is linted with ruff.
 
+## New projects and the example
+
+A new project starts with "Use this template" on `main`, so there is nothing to install first.
+`main` holds the setup and a placeholder that already passes every check, and on the copy's first
+push `.github/workflows/new-project.yml` renames it to the repository's name and replaces the
+copied commit with its own. The example is a branch on top of `main`, rebased whenever `main`
+changes and never tagged, so its code and names never reach a new project and each template stays
+one repository.
+We rejected a project generator such as Copier, which has to be installed and leaves a template
+that does not build on its own, and example blocks marked inside shared files for a script to cut
+out, which made every one of those files harder to read.
+
 ## Versioning, commits and releases
 
 Versions are semver and the single source is the `project(VERSION ...)` line in `CMakeLists.txt`.
