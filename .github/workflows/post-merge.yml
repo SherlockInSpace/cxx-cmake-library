@@ -1,14 +1,15 @@
-# The full suite (_full.yml) on every push to main and weekly, in the same
-# ci image as the gate. The weekly run (or one started by hand) also runs the
-# benchmarks (_bench.yml) and hands both results to _weekly.yml, which puts
-# the benchmarks on the dashboard and opens the drift issue when something
+# The full suite (_full.yml) on every push to main or example and weekly, in
+# the same ci image as the gate. The weekly run (or one started by hand) also
+# runs the benchmarks (_bench.yml) and hands both results to _weekly.yml, which
+# puts the benchmarks on the dashboard and opens the drift issue when something
 # failed. A push to main, and a weekly run, publish the docs, the coverage
 # report and the dashboard to Pages.
 name: post-merge
 
 on:
   push:
-    branches: [main]
+    # example: a worked example kept on top of main, where there is one.
+    branches: [main, example]
   # A change to the suite runs it before it merges.
   pull_request:
     paths:
