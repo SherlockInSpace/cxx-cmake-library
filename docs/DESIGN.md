@@ -7,10 +7,10 @@ here.
 
 - `cxx-cmake-container` builds the `ci`, `dev` and `yocto` images. CI and the devcontainer in the
   other repos use them (see the `container:` key in the workflows).
-- `cxx-cmake-library` is the library template. On `main` the library is `starter`, one function that
-  a new project renames and replaces; the `example` branch names it `util` and puts a Bloom filter
-  hashed with OpenSSL, a vendored thread pool and a header-only `bit` module in its place. Everything else (install,
-  tests, CI, release) is the reusable part.
+- `cxx-cmake-library` is the library template. On `main` the library is `starter`, one function
+  that a new project renames and replaces; the `example` branch names it `util` and puts a Bloom
+  filter hashed with OpenSSL, a vendored thread pool and a header-only `bit` module in its place.
+  Everything else (install, tests, CI, release) is the reusable part.
 - `cxx-cmake-app` is the application template. Same layout, plus a pytest integration tier and an
   optional Tracy build; its `example` branch links the installed `util` and spdlog. Its CI calls
   the library's workflows.
@@ -18,6 +18,19 @@ here.
   and the SDK job. The `yocto` image is built from that SDK.
 
 container -> library -> app. meta-cxx-cmake packages library and app for the board.
+
+## Branches
+
+`main` is what "Use this template" copies: the setup and a placeholder, `starter` in the library
+and `app` in the application. On a copy's first push, `.github/workflows/new-project.yml` runs
+`.github/new-project/new-project.sh`, which renames the placeholder to the repository's name, and
+replaces the copied commit with the result.
+
+`example` is `main` plus the example: one commit in the application, two in the library (the
+rename back to `util`, then the code). A change to the setup lands on `main`, and `example` is then
+rebased onto it and force-pushed; a change to the example is a pull request into `example`. Only
+`main` is tagged. The container, the application's example and the recipes build util v0.3.0 and
+app v0.1.0, the last tags that were the examples, until they move to a commit on `example`.
 
 ## Container
 
@@ -49,11 +62,12 @@ docker run --rm -it -e HOST_UID=$(id -u) -e HOST_GID=$(id -g) \
 ```
 
 Run it from the directory above your checkouts, then `CPM_util_SOURCE=/work/cxx-cmake-library`
-can point at a sibling checkout.
+can point at a sibling checkout of the library's `example` branch.
 
 ## Install layout
 
-After `cmake --install`:
+After `cmake --install` on `example` (`starter` on `main` installs the same way under its own
+name):
 
 ```
 <prefix>/include/util/*.hpp
@@ -81,17 +95,18 @@ from the image or the Yocto sysroot, or configure fails. Nothing is downloaded u
 - `cmake --preset dev && cmake --build --preset dev && ctest --preset dev` in the container, on
   x86-64 or arm64.
 - `kas build --target util` through `kas-container` when you change the install layout or the
-  layer. `EXTERNALSRC:pn-util = "/work/cxx-cmake-library"` builds your checkout without pushing.
+  layer. `EXTERNALSRC:pn-util = "/work/cxx-cmake-library"` builds your checkout of `example`
+  without pushing.
 - `cmake --preset target` in the `yocto` image cross-compiles for the board (see below).
 
 ## CI
 
-| Tier       | When                     | Answers                                          |
-|------------|--------------------------|--------------------------------------------------|
-| PR gate    | every pull request       | did this change break anything?                  |
-| post-merge | every push to `main`     | does the full matrix pass, and which merge broke it? |
-| weekly     | cron, no new commits     | did the environment drift?                       |
-| release    | a release being created  | do the benchmarks hold against the last release? |
+| Tier       | When                              | Answers                                              |
+|------------|-----------------------------------|------------------------------------------------------|
+| PR gate    | every pull request                | did this change break anything?                      |
+| post-merge | every push to `main` or `example` | does the full matrix pass, and which merge broke it? |
+| weekly     | cron, no new commits              | did the environment drift?                           |
+| release    | a release being created           | do the benchmarks hold against the last release?     |
 
 The tiers are reusable workflows: `.github/workflows/_gate.yml`, `_full.yml` and
 `_weekly.yml`. Here `ci.yml` and `post-merge.yml` call them with the image digest;
@@ -101,9 +116,9 @@ The tiers are reusable workflows: `.github/workflows/_gate.yml`, `_full.yml` and
 
 Commit subjects on `main` decide the bump: `fix:` is a patch, `feat:` a minor, `!` a major.
 release-please keeps a rolling PR that updates `CHANGELOG.md` and the `project(VERSION ...)` line.
-Merging it tags `vX.Y.Z` and creates the GitHub Release. Each repo releases this way. A container
-release publishes the images. A library release runs the benchmark gate, and meta-cxx-cmake then
-bumps `SRCREV` to the new tag.
+Merging it tags `vX.Y.Z` and creates the GitHub Release. Each repo releases this way, and the
+templates release only `main`. A container release publishes the images. A library release runs
+the benchmark gate.
 
 ## Board + SDK
 
