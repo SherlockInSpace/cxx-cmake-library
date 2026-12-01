@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2022-2026 Ryan Sherlock
 # SPDX-License-Identifier: MIT
 
-# A downstream project in miniature: only the two lines DESIGN.md promises.
+# A downstream project in miniature: only the two lines README.md promises.
 cmake_minimum_required(VERSION 4.3)
 project(consumer LANGUAGES CXX)
 

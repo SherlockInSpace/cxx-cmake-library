@@ -1,25 +1,5 @@
 # cxx-cmake-library
 
-A template for C++ libraries built with CMake: C++23, CMake 4.3, dependencies
-declared through CPM but resolved from the build environment, GoogleTest unit and
-functional tests, gcov coverage with per-file floors, sanitizer presets, Doxygen
-docs that fail on warnings, and Google Benchmark. The example library is `util`
-(a Bloom filter, a vendored thread pool and a header-only `bit` module); replace
-it with your own and keep the rest.
-
-It is one of four repositories:
-
-- [cxx-cmake-container](https://github.com/SherlockInSpace/cxx-cmake-container)
-  builds the `ci`, `dev` and `yocto` images every build runs in;
-- this repository, the library template;
-- [cxx-cmake-app](https://github.com/SherlockInSpace/cxx-cmake-app), the
-  application template, which links the installed `util`;
-- [meta-cxx-cmake](https://github.com/SherlockInSpace/meta-cxx-cmake), the Yocto
-  layer that packages both for the board.
-
-[docs/DESIGN.md](docs/DESIGN.md) explains how the pieces fit together, and
-[docs/DECISIONS.md](docs/DECISIONS.md) explains why they are the way they are.
-
 ## Quick start
 
 Builds run inside the `dev` image, so every developer and CI job has the same
@@ -47,7 +27,6 @@ this; CPM's lines say where each dependency came from:
 
 ```text
 -- The CXX compiler identification is GNU 15.2.0
--- CPM: Using local package OpenSSL@3.5.5
 -- CPM: Using local package GTest@1.17.0
 -- Configuring done
 -- Generating done
@@ -56,12 +35,13 @@ this; CPM's lines say where each dependency came from:
 
 ### Without the container
 
-You need GCC 14 or newer (or Clang 22), CMake 4.3, Ninja, the OpenSSL 3
-development files and GoogleTest 1.14 or newer. If `find_package` cannot see one
-of them, point it there with `CMAKE_PREFIX_PATH` (a list of install prefixes) or
-the package's own `<Name>_ROOT` variable, for example
-`-DOPENSSL_ROOT_DIR=/opt/openssl`. Machine settings like these belong in a
-`CMakeUserPresets.json`, which git ignores.
+You need GCC 14 or newer (or Clang 22), CMake 4.3, Ninja and GoogleTest 1.14 or
+newer, plus whatever the library itself depends on.
+
+If `find_package` cannot see a dependency, point it there with
+`CMAKE_PREFIX_PATH` (a list of install prefixes) or the package's own
+`<Name>_ROOT` variable, for example `-DGTest_ROOT=/opt/googletest`. Machine
+settings like these belong in a `CMakeUserPresets.json`, which git ignores.
 
 ## Presets
 
@@ -93,7 +73,7 @@ Tests are selected by CTest label from one build:
 | `functional` | Installs `util` into a scratch prefix, then configures, builds and runs `test/functional/consumer` against it with `find_package(util CONFIG REQUIRED)`. | Every pull request. |
 | `performance` | The benchmarks, one test per `bench/src` file (needs `BUILD_BENCH`). | Weekly and at release. |
 
-`ctest --preset dev -L unit` runs one tier and `ctest --preset dev -R bloom`
+`ctest --preset dev -L unit` runs one tier and `ctest --preset dev -R <module>`
 one module. `-DBUILD_TESTING=OFF` builds only the library.
 
 Every file in `src/` and every public header in `inc/util/` needs a test file of
@@ -117,17 +97,16 @@ configure fails when one is missing; nothing is downloaded.
 | point `find_package` somewhere else | `CMAKE_PREFIX_PATH` or `<Name>_ROOT` |
 
 A download is always a release tarball checked against the SHA-256 in its
-declaration. OpenSSL is not a CMake project, so it can only come from the system.
+declaration.
 
-Things CPM does that are easy to trip over (more in
-[docs/DECISIONS.md](docs/DECISIONS.md)):
+Things CPM does that are easy to trip over:
 
 - `OPTIONS` are ignored when a package resolves locally, so a dependency that
   needs non-default build options has to be built that way in the image.
 - `VERSION` is the minimum the code needs, not a pin. The pin is the container
   image: a dependency's real version changes when the image does.
 - Under `CPM_LOCAL_PACKAGES_ONLY` CPM only reports a missing package and carries
-  on to download it; this template turns FetchContent fully disconnected in that
+  on to download it; `CMakeLists.txt` turns FetchContent fully disconnected in that
   mode, so it cannot.
 - The local lookup is quiet. Read the configure log to see what resolved.
 
@@ -180,11 +159,9 @@ The target fails when total line coverage is under
 `UTIL_COVERAGE_FAIL_UNDER_LINE` (90%) or any single file is under
 `UTIL_COVERAGE_FILE_FLOOR` (80%). The per-file floor is what catches a test file
 that exists but tests nothing, which the configure-time test-file check cannot
-see. The vendored thread pool's coverage moves by several points between runs
-because work stealing depends on timing, which is why the per-file floor sits
-below the total.
+see.
 
-`UTIL_COVERAGE` needs GCC. A fork that builds with Clang should use its
+`UTIL_COVERAGE` needs GCC. A project that builds with Clang should use its
 source-based coverage instead: compile and link with
 `-fprofile-instr-generate -fcoverage-mapping`, run the tests with
 `LLVM_PROFILE_FILE=%p.profraw`, then `llvm-profdata merge` and `llvm-cov export
@@ -213,8 +190,8 @@ labelled `performance`, and writes Google Benchmark JSON to
 builds, which time the wrong thing. Benchmarks run weekly and at release rather
 than per commit, because a single run on a shared machine is noisy; read the trend.
 A benchmark whose single call takes about a nanosecond times a batch of calls
-per iteration instead (the `expected_vs_throw` ones run 1000), because a
-nanosecond is within the runner's noise and would trip the release comparison.
+per iteration instead, because a nanosecond is within the runner's noise and
+would trip the release comparison.
 
 CI runs them in three places, through `.github/workflows/_bench.yml`:
 
@@ -229,9 +206,8 @@ CI runs them in three places, through `.github/workflows/_bench.yml`:
   is more than 1.5 times slower, which holds the release until someone looks.
 
 Benchmarks say *that* something got slower; a Tracy profile shows *where*.
-`cmake --workflow --preset profile` builds `bench/profile/`, a harness that runs
-the Bloom filter and the thread pool with Tracy zones around each call into
-`util`, and runs it once. Start it with the Tracy profiler or `tracy-capture`
+`cmake --workflow --preset profile` builds `bench/profile/`, a harness that calls
+into `util` with Tracy zones around each call, and runs it once. Start it with the Tracy profiler or `tracy-capture`
 listening to see the trace. `util` itself never includes Tracy: the harness
 links `Tracy::TracyClient`, and what happens inside the library comes from
 Tracy's sampling. [docs/profiling.md](docs/profiling.md) has the steps for
@@ -255,12 +231,12 @@ Every push to `main` publishes the docs and the coverage report to GitHub Pages:
 <https://sherlockinspace.github.io/cxx-cmake-library/>, with coverage under
 [`coverage/html/`](https://sherlockinspace.github.io/cxx-cmake-library/coverage/html/)
 and the benchmark dashboard under [`bench/`](https://sherlockinspace.github.io/cxx-cmake-library/bench/).
-A fork turns Pages on under Settings > Pages > Source: GitHub Actions.
+A new repository turns Pages on under Settings > Pages > Source: GitHub Actions.
 
 ## Formatting and static analysis
 
 `.clang-format` owns layout and `.clang-tidy` owns diagnostics and the camelCase
-naming rules. Both apply to first-party code only: a vendored file is listed in
+naming rules. Both apply to first-party code only: a vendored file goes in
 `.clang-format-ignore` and in `ExcludeHeaderFilterRegex` in `.clang-tidy`, and
 keeps its upstream style.
 
@@ -289,13 +265,10 @@ order, each step released before the next starts:
 1. the dependency first: a new package or tool goes into
    `cxx-cmake-container`, which releases a new image version;
 2. this repository moves to that image: bump the image tag and digest (see the
-   manual pins below) in one pull request, with the code that needs it;
-3. downstream follows: `cxx-cmake-app` bumps its `util` version, and
-   `meta-cxx-cmake` bumps the recipe's `SRCREV` to the new tag.
+   manual pins below) in one pull request, with the code that needs it.
 
 To try a change before the dependency is released, build against a checkout
-instead: `-DCPM_<Name>_SOURCE=/work/<checkout>` here, or `EXTERNALSRC` in the
-Yocto layer.
+instead: `-DCPM_<Name>_SOURCE=/work/<checkout>`.
 
 ## Vendoring
 
@@ -303,10 +276,8 @@ Prefer a dependency the image provides. When you must copy code in, record where
 it came from at the time you copy it, in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): the upstream URL, the exact
 tag or commit, a checksum for whole files, the licence and copyright, and every
-local change. The thread pool shows why: it was copied without a version marker,
-and its base had to be reconstructed later by diffing it against every upstream
-tag. Vendored files keep their upstream style and notice and are left out of
-formatting and naming checks.
+local change. Vendored files keep their upstream style and notice and are left
+out of formatting and naming checks.
 
 ## Manual pins
 
@@ -339,41 +310,33 @@ tokens > Fine-grained tokens, for this repository only, with Contents, Pull
 requests and Issues read and write, then run `gh secret set
 RELEASE_PLEASE_TOKEN`. A 401 from the release workflow means it has expired.
 
-## Using this template
+## Files
 
-Create a repository from this template, then make it yours. The example name
-`util` is deliberately forgettable; replace it everywhere.
+What each file is for, and whether a project normally edits it:
 
-Rename checklist, with `mylib` standing for your name:
+| Path | What it is | Edit it? |
+|---|---|---|
+| `src/`, `inc/util/`, `test/unit/src/`, `bench/src/` | The library, its unit tests and its benchmarks. A new file needs no CMake change. | Yes |
+| `test/functional/consumer/main.cpp` | Uses the installed package; the functional tier builds and runs it. | When the public API changes |
+| `bench/profile/main.cpp` | The Tracy harness. | To profile something else |
+| `CMakeLists.txt` | The library target, its dependencies, the install and package files, the coverage floors. | To add a dependency or an option |
+| `cmake/utilConfig.cmake.in` | What `find_package(util)` runs in a consumer. | When a dependency shows in a public header |
+| `CMakePresets.json`, the other `CMakeLists.txt` | The presets and the test and benchmark tiers. | Rarely |
+| `.github/workflows/`, `.devcontainer/devcontainer.json` | CI and the dev container. | For a new image version ("Manual pins") |
+| `.clang-format`, `.clang-tidy`, `.editorconfig`, `.pre-commit-config.yaml`, `commitlint.config.mjs` | House style and the checks that hold it. | To change the rules |
+| `cmake/CPM.cmake`, `cmake/coverage-report.cmake` | CPM itself and the coverage script. | No; CPM by release ("Manual pins") |
+| `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` | Releases. release-please writes the manifest and the changelog. | No |
+| `LICENSE`, `LICENSES/`, `REUSE.toml`, `THIRD_PARTY_NOTICES.md` | Licensing. | When you vendor code |
+| `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/` | This manual, how changes land, the same rules for coding agents. | Yes, keep them true |
 
-- [ ] `project("util" ...)` in `CMakeLists.txt`, and its `DESCRIPTION` and
-      `HOMEPAGE_URL`;
-- [ ] the `util` namespace in every header and source;
-- [ ] `inc/util/` to `inc/mylib/`, and every `#include <util/...>`;
-- [ ] `cmake/utilConfig.cmake.in` to `cmake/mylibConfig.cmake.in`;
-- [ ] the `UTIL_` options and helper targets: `UTIL_TEST_EXEMPT`,
-      `UTIL_COVERAGE*`, `UTIL_WARNINGS_AS_ERRORS`, `UTIL_INSTALL_CMAKEDIR`,
-      `util_warnings`, `util_unit_tests`, `util_bench`;
-- [ ] `util::util` in `test/` and `test/functional/consumer/`;
-- [ ] `HeaderFilterRegex` in `.clang-tidy`;
-- [ ] `name` in `.devcontainer/devcontainer.json`;
-- [ ] the copyright lines in `LICENSE`, `REUSE.toml` and the SPDX headers;
-- [ ] this README and `docs/` where they name `util` or this repository.
+## Repository settings
 
-Delete the example code and keep the machinery:
+A new repository needs these once:
 
-| Delete | Keep |
-|---|---|
-| `src/bloom.cpp`, `inc/util/bit.hpp`, `inc/util/bloom.hpp` | `CMakeLists.txt`, `CMakePresets.json`, `cmake/` |
-| `test/unit/src/*.cpp` (write your own, one per source and header) | `test/CMakeLists.txt`, `test/unit/CMakeLists.txt` |
-| `bench/src/*.cpp` (write your own) | `bench/CMakeLists.txt` |
-| `inc/util/thread_pool.hpp` and its `THIRD_PARTY_NOTICES.md` entry, unless you use it | `test/functional/` (update `consumer/main.cpp` to use your API) |
-| the OpenSSL `CPMAddPackage`, and its `find_dependency` in the config template, if you do not need it | `.clang-format`, `.clang-tidy`, `.editorconfig`, `REUSE.toml`, `LICENSES/` |
-| | `docs/DECISIONS.md` and `docs/DESIGN.md`: edit them to say what your project decided |
-
-Then reset the version in `project()` and in `.release-please-manifest.json`
-to `0.1.0`, delete `CHANGELOG.md`, remove `bootstrap-sha` from
-`release-please-config.json` (it names a commit in this repository's history),
-set up the release token (see "Releases"), and run
-`cmake --workflow --preset ci-debug` and `cmake --workflow --preset coverage`
-before your first commit.
+- **Rebase merging only**, so every commit lands as it was reviewed:
+  `gh repo edit --enable-rebase-merge --enable-merge-commit=false --enable-squash-merge=false`.
+- **Pages from GitHub Actions**, for the docs, coverage and benchmark site:
+  `gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow`.
+- **The `RELEASE_PLEASE_TOKEN` secret**, as "Releases" describes.
+- **A ruleset on `main`** (Settings > Rules > Rulesets) that requires a pull
+  request and the gate's checks, once a first pull request has run them.
